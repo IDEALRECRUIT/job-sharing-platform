@@ -1,0 +1,907 @@
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("🌱 Seeding database...");
+
+  // Clear existing data
+  await prisma.jobPosting.deleteMany();
+  await prisma.csvUpload.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.agent.deleteMany();
+  await prisma.company.deleteMany();
+  await prisma.occupation.deleteMany();
+  await prisma.industry.deleteMany();
+  await prisma.prefecture.deleteMany();
+
+  // ============================================================
+  // PREFECTURES (47)
+  // ============================================================
+  console.log("  📍 Creating prefectures...");
+  const prefectureData = [
+    { code: 1, name: "北海道", nameEn: "Hokkaido", region: "北海道" },
+    { code: 2, name: "青森県", nameEn: "Aomori", region: "東北" },
+    { code: 3, name: "岩手県", nameEn: "Iwate", region: "東北" },
+    { code: 4, name: "宮城県", nameEn: "Miyagi", region: "東北" },
+    { code: 5, name: "秋田県", nameEn: "Akita", region: "東北" },
+    { code: 6, name: "山形県", nameEn: "Yamagata", region: "東北" },
+    { code: 7, name: "福島県", nameEn: "Fukushima", region: "東北" },
+    { code: 8, name: "茨城県", nameEn: "Ibaraki", region: "関東" },
+    { code: 9, name: "栃木県", nameEn: "Tochigi", region: "関東" },
+    { code: 10, name: "群馬県", nameEn: "Gunma", region: "関東" },
+    { code: 11, name: "埼玉県", nameEn: "Saitama", region: "関東" },
+    { code: 12, name: "千葉県", nameEn: "Chiba", region: "関東" },
+    { code: 13, name: "東京都", nameEn: "Tokyo", region: "関東" },
+    { code: 14, name: "神奈川県", nameEn: "Kanagawa", region: "関東" },
+    { code: 15, name: "新潟県", nameEn: "Niigata", region: "中部" },
+    { code: 16, name: "富山県", nameEn: "Toyama", region: "中部" },
+    { code: 17, name: "石川県", nameEn: "Ishikawa", region: "中部" },
+    { code: 18, name: "福井県", nameEn: "Fukui", region: "中部" },
+    { code: 19, name: "山梨県", nameEn: "Yamanashi", region: "中部" },
+    { code: 20, name: "長野県", nameEn: "Nagano", region: "中部" },
+    { code: 21, name: "岐阜県", nameEn: "Gifu", region: "中部" },
+    { code: 22, name: "静岡県", nameEn: "Shizuoka", region: "中部" },
+    { code: 23, name: "愛知県", nameEn: "Aichi", region: "中部" },
+    { code: 24, name: "三重県", nameEn: "Mie", region: "近畿" },
+    { code: 25, name: "滋賀県", nameEn: "Shiga", region: "近畿" },
+    { code: 26, name: "京都府", nameEn: "Kyoto", region: "近畿" },
+    { code: 27, name: "大阪府", nameEn: "Osaka", region: "近畿" },
+    { code: 28, name: "兵庫県", nameEn: "Hyogo", region: "近畿" },
+    { code: 29, name: "奈良県", nameEn: "Nara", region: "近畿" },
+    { code: 30, name: "和歌山県", nameEn: "Wakayama", region: "近畿" },
+    { code: 31, name: "鳥取県", nameEn: "Tottori", region: "中国" },
+    { code: 32, name: "島根県", nameEn: "Shimane", region: "中国" },
+    { code: 33, name: "岡山県", nameEn: "Okayama", region: "中国" },
+    { code: 34, name: "広島県", nameEn: "Hiroshima", region: "中国" },
+    { code: 35, name: "山口県", nameEn: "Yamaguchi", region: "中国" },
+    { code: 36, name: "徳島県", nameEn: "Tokushima", region: "四国" },
+    { code: 37, name: "香川県", nameEn: "Kagawa", region: "四国" },
+    { code: 38, name: "愛媛県", nameEn: "Ehime", region: "四国" },
+    { code: 39, name: "高知県", nameEn: "Kochi", region: "四国" },
+    { code: 40, name: "福岡県", nameEn: "Fukuoka", region: "九州" },
+    { code: 41, name: "佐賀県", nameEn: "Saga", region: "九州" },
+    { code: 42, name: "長崎県", nameEn: "Nagasaki", region: "九州" },
+    { code: 43, name: "熊本県", nameEn: "Kumamoto", region: "九州" },
+    { code: 44, name: "大分県", nameEn: "Oita", region: "九州" },
+    { code: 45, name: "宮崎県", nameEn: "Miyazaki", region: "九州" },
+    { code: 46, name: "鹿児島県", nameEn: "Kagoshima", region: "九州" },
+    { code: 47, name: "沖縄県", nameEn: "Okinawa", region: "沖縄" },
+  ];
+
+  const prefectures: Record<string, string> = {};
+  for (const p of prefectureData) {
+    const created = await prisma.prefecture.create({ data: p });
+    prefectures[p.name] = created.id;
+  }
+
+  // ============================================================
+  // INDUSTRIES (12)
+  // ============================================================
+  console.log("  🏭 Creating industries...");
+  const industryData = [
+    { name: "IT・通信", code: "IT", sortOrder: 1 },
+    { name: "メーカー", code: "MANUFACTURING", sortOrder: 2 },
+    { name: "商社", code: "TRADING", sortOrder: 3 },
+    { name: "金融・保険", code: "FINANCE", sortOrder: 4 },
+    { name: "コンサルティング", code: "CONSULTING", sortOrder: 5 },
+    { name: "不動産・建設", code: "REAL_ESTATE", sortOrder: 6 },
+    { name: "医療・福祉", code: "HEALTHCARE", sortOrder: 7 },
+    { name: "小売・流通", code: "RETAIL", sortOrder: 8 },
+    { name: "広告・メディア", code: "MEDIA", sortOrder: 9 },
+    { name: "人材・教育", code: "HR_EDUCATION", sortOrder: 10 },
+    { name: "飲食・サービス", code: "SERVICE", sortOrder: 11 },
+    { name: "その他", code: "OTHER", sortOrder: 12 },
+  ];
+
+  const industries: Record<string, string> = {};
+  for (const i of industryData) {
+    const created = await prisma.industry.create({ data: i });
+    industries[i.code] = created.id;
+  }
+
+  // ============================================================
+  // OCCUPATIONS (12)
+  // ============================================================
+  console.log("  💼 Creating occupations...");
+  const occupationData = [
+    { name: "エンジニア", code: "ENGINEER", sortOrder: 1 },
+    { name: "営業", code: "SALES", sortOrder: 2 },
+    { name: "マーケティング", code: "MARKETING", sortOrder: 3 },
+    { name: "デザイナー", code: "DESIGNER", sortOrder: 4 },
+    { name: "人事", code: "HR", sortOrder: 5 },
+    { name: "経理・財務", code: "ACCOUNTING", sortOrder: 6 },
+    { name: "企画", code: "PLANNING", sortOrder: 7 },
+    { name: "カスタマーサポート", code: "SUPPORT", sortOrder: 8 },
+    { name: "コンサルタント", code: "CONSULTANT", sortOrder: 9 },
+    { name: "管理職", code: "MANAGEMENT", sortOrder: 10 },
+    { name: "事務・アシスタント", code: "ADMIN_STAFF", sortOrder: 11 },
+    { name: "その他", code: "OTHER", sortOrder: 12 },
+  ];
+
+  const occupations: Record<string, string> = {};
+  for (const o of occupationData) {
+    const created = await prisma.occupation.create({ data: o });
+    occupations[o.code] = created.id;
+  }
+
+  // ============================================================
+  // COMPANIES (5)
+  // ============================================================
+  console.log("  🏢 Creating companies...");
+  const companyData = [
+    {
+      name: "テックイノベーション株式会社",
+      description: "最先端のWebテクノロジーを活用し、企業のDX推進を支援するテクノロジーカンパニーです。",
+      website: "https://example-tech.co.jp",
+      logoUrl: "https://placehold.co/100x100/3B82F6/white?text=TI",
+      industryId: industries["IT"],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      address: "東京都渋谷区神宮前1-1-1",
+      employeeCount: 250,
+      foundedYear: 2015,
+    },
+    {
+      name: "グローバルファイナンス株式会社",
+      description: "個人・法人向けの資産運用コンサルティングを提供する総合金融サービス企業です。",
+      website: "https://example-finance.co.jp",
+      logoUrl: "https://placehold.co/100x100/10B981/white?text=GF",
+      industryId: industries["FINANCE"],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      address: "東京都千代田区丸の内1-1-1",
+      employeeCount: 500,
+      foundedYear: 2005,
+    },
+    {
+      name: "ヘルスケアプラス株式会社",
+      description: "医療機関向けのDXソリューションを提供し、医療現場の効率化を支援します。",
+      website: "https://example-health.co.jp",
+      logoUrl: "https://placehold.co/100x100/EF4444/white?text=HP",
+      industryId: industries["HEALTHCARE"],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      address: "大阪府大阪市北区梅田2-2-2",
+      employeeCount: 150,
+      foundedYear: 2018,
+    },
+    {
+      name: "クリエイティブワークス株式会社",
+      description: "ブランディングからデジタルマーケティングまで一貫したクリエイティブサービスを提供します。",
+      website: "https://example-creative.co.jp",
+      logoUrl: "https://placehold.co/100x100/8B5CF6/white?text=CW",
+      industryId: industries["MEDIA"],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      address: "東京都港区赤坂3-3-3",
+      employeeCount: 80,
+      foundedYear: 2012,
+    },
+    {
+      name: "中部マニュファクチャリング株式会社",
+      description: "自動車部品の開発・製造を行う東海地方のリーディングカンパニーです。",
+      website: "https://example-mfg.co.jp",
+      logoUrl: "https://placehold.co/100x100/F59E0B/white?text=CM",
+      industryId: industries["MANUFACTURING"],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      address: "愛知県名古屋市中区栄4-4-4",
+      employeeCount: 800,
+      foundedYear: 1990,
+    },
+  ];
+
+  const companies: string[] = [];
+  for (const c of companyData) {
+    const created = await prisma.company.create({ data: c });
+    companies.push(created.id);
+  }
+
+  // ============================================================
+  // AGENTS (3)
+  // ============================================================
+  console.log("  🤝 Creating agents...");
+  const agentData = [
+    {
+      name: "ITキャリアパートナーズ",
+      description: "IT・Web業界に特化した人材紹介エージェントです。",
+      website: "https://example-agent1.co.jp",
+      prefectureId: prefectures["東京都"],
+      specialties: JSON.stringify(["IT", "エンジニア", "Web"]),
+    },
+    {
+      name: "関西人材サポート",
+      description: "関西エリアの製造業・メーカー向け人材紹介を得意としています。",
+      website: "https://example-agent2.co.jp",
+      prefectureId: prefectures["大阪府"],
+      specialties: JSON.stringify(["製造", "メーカー", "品質管理"]),
+    },
+    {
+      name: "エグゼクティブサーチ東京",
+      description: "管理職・経営層のヘッドハンティングに特化した人材紹介会社です。",
+      website: "https://example-agent3.co.jp",
+      prefectureId: prefectures["東京都"],
+      specialties: JSON.stringify(["管理職", "経営", "コンサルティング"]),
+    },
+  ];
+
+  const agents: string[] = [];
+  for (const a of agentData) {
+    const created = await prisma.agent.create({ data: a });
+    agents.push(created.id);
+  }
+
+  // ============================================================
+  // USERS (9)
+  // ============================================================
+  console.log("  👤 Creating users...");
+  // Admin user
+  await prisma.user.create({
+    data: {
+      email: "admin@example.com",
+      name: "管理者太郎",
+      role: "ADMIN",
+    },
+  });
+
+  // Company users (1 per company)
+  for (let i = 0; i < companies.length; i++) {
+    await prisma.user.create({
+      data: {
+        email: `company${i + 1}@example.com`,
+        name: `企業担当者${i + 1}`,
+        role: "COMPANY",
+        companyId: companies[i],
+      },
+    });
+  }
+
+  // Agent users
+  for (let i = 0; i < agents.length; i++) {
+    await prisma.user.create({
+      data: {
+        email: `agent${i + 1}@example.com`,
+        name: `エージェント${i + 1}`,
+        role: "AGENT",
+        agentId: agents[i],
+      },
+    });
+  }
+
+  // ============================================================
+  // JOB POSTINGS (30)
+  // ============================================================
+  console.log("  📋 Creating job postings...");
+  const jobPostings = [
+    // Company 1: テックイノベーション (IT) - 6 jobs
+    {
+      title: "フロントエンドエンジニア",
+      description: "React/Next.jsを使用したWebアプリケーション開発を担当していただきます。自社プロダクトの開発に携わり、UI/UX改善からパフォーマンス最適化まで幅広く経験できます。",
+      requirements: "React経験3年以上、TypeScript必須、Next.js経験歓迎",
+      employmentType: "FULL_TIME",
+      salaryMin: 5000000,
+      salaryMax: 8000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 3,
+      skills: JSON.stringify(["React", "TypeScript", "Next.js", "CSS"]),
+      benefits: JSON.stringify(["社会保険完備", "リモートワーク可", "フレックスタイム", "書籍購入補助"]),
+      companyId: companies[0],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      industryId: industries["IT"],
+      occupationId: occupations["ENGINEER"],
+      fee: 35,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "バックエンドエンジニア",
+      description: "Go言語を用いたマイクロサービスの設計・開発を担当していただきます。高トラフィックに対応するスケーラブルなシステム構築に携われます。",
+      requirements: "サーバーサイド開発経験5年以上、Go/Java/Pythonいずれかの経験",
+      employmentType: "FULL_TIME",
+      salaryMin: 6000000,
+      salaryMax: 10000000,
+      remotePolicy: "FULL_REMOTE",
+      experienceYears: 5,
+      skills: JSON.stringify(["Go", "Kubernetes", "AWS", "PostgreSQL"]),
+      benefits: JSON.stringify(["社会保険完備", "完全リモート", "フレックスタイム", "資格取得支援"]),
+      companyId: companies[0],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      industryId: industries["IT"],
+      occupationId: occupations["ENGINEER"],
+      fee: 35,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "プロジェクトマネージャー",
+      description: "クライアント向けDXプロジェクトのプロジェクトマネジメントを担当。要件定義から納品まで一貫してリードしていただきます。",
+      requirements: "PM経験3年以上、IT業界経験必須",
+      employmentType: "FULL_TIME",
+      salaryMin: 7000000,
+      salaryMax: 12000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 5,
+      skills: JSON.stringify(["プロジェクト管理", "アジャイル", "要件定義"]),
+      benefits: JSON.stringify(["社会保険完備", "リモートワーク可", "ストックオプション"]),
+      companyId: companies[0],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      industryId: industries["IT"],
+      occupationId: occupations["MANAGEMENT"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "UIデザイナー",
+      description: "自社SaaSプロダクトのUI/UXデザインを担当。ユーザーリサーチからプロトタイピング、デザインシステムの構築まで。",
+      requirements: "UIデザイン経験2年以上、Figma必須",
+      employmentType: "FULL_TIME",
+      salaryMin: 4500000,
+      salaryMax: 7000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 2,
+      skills: JSON.stringify(["Figma", "UIデザイン", "プロトタイピング"]),
+      benefits: JSON.stringify(["社会保険完備", "フレックスタイム", "副業OK"]),
+      companyId: companies[0],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      industryId: industries["IT"],
+      occupationId: occupations["DESIGNER"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "データサイエンティスト",
+      description: "大規模データの分析・機械学習モデルの開発を行い、ビジネス課題の解決を支援します。",
+      requirements: "Python経験3年以上、機械学習の実務経験",
+      employmentType: "FULL_TIME",
+      salaryMin: 6000000,
+      salaryMax: 11000000,
+      remotePolicy: "FULL_REMOTE",
+      experienceYears: 3,
+      skills: JSON.stringify(["Python", "機械学習", "SQL", "TensorFlow"]),
+      benefits: JSON.stringify(["社会保険完備", "完全リモート", "学会参加支援"]),
+      companyId: companies[0],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      industryId: industries["IT"],
+      occupationId: occupations["ENGINEER"],
+      fee: 35,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "テックリード（フロントエンド）",
+      description: "フロントエンドチームの技術リードとして、アーキテクチャ設計、コードレビュー、メンバー育成を担当します。",
+      requirements: "フロントエンド開発経験7年以上、チームリード経験",
+      employmentType: "FULL_TIME",
+      salaryMin: 8000000,
+      salaryMax: 14000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 7,
+      skills: JSON.stringify(["React", "TypeScript", "アーキテクチャ設計", "チームリーダーシップ"]),
+      benefits: JSON.stringify(["社会保険完備", "ストックオプション", "CTO直下"]),
+      companyId: companies[0],
+      prefectureId: prefectures["東京都"],
+      city: "渋谷区",
+      industryId: industries["IT"],
+      occupationId: occupations["ENGINEER"],
+      fee: 35,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+
+    // Company 2: グローバルファイナンス (金融) - 6 jobs
+    {
+      title: "ファイナンシャルアドバイザー",
+      description: "富裕層向けの資産運用コンサルティングを担当。投資信託・保険商品の提案から、相続対策までトータルサポート。",
+      requirements: "金融商品取引業務経験3年以上、FP2級以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 5000000,
+      salaryMax: 9000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 3,
+      skills: JSON.stringify(["資産運用", "FP", "保険", "投資信託"]),
+      benefits: JSON.stringify(["社会保険完備", "インセンティブ制度", "研修充実"]),
+      companyId: companies[1],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      industryId: industries["FINANCE"],
+      occupationId: occupations["CONSULTANT"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "法人営業（金融ソリューション）",
+      description: "中堅〜大手法人向けに金融ソリューションの提案営業を行います。新規開拓と既存顧客のリレーション強化が主な業務です。",
+      requirements: "法人営業経験3年以上、金融業界経験歓迎",
+      employmentType: "FULL_TIME",
+      salaryMin: 5000000,
+      salaryMax: 8000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 3,
+      skills: JSON.stringify(["法人営業", "金融知識", "プレゼンテーション"]),
+      benefits: JSON.stringify(["社会保険完備", "営業手当", "交通費全額支給"]),
+      companyId: companies[1],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      industryId: industries["FINANCE"],
+      occupationId: occupations["SALES"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "リスク管理担当",
+      description: "金融商品のリスク評価・管理業務を担当。市場リスク、信用リスクの分析とレポーティングを行います。",
+      requirements: "リスク管理経験3年以上、統計学の知識",
+      employmentType: "FULL_TIME",
+      salaryMin: 6000000,
+      salaryMax: 10000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 3,
+      skills: JSON.stringify(["リスク管理", "統計分析", "Excel VBA", "Python"]),
+      benefits: JSON.stringify(["社会保険完備", "リモートワーク可", "退職金制度"]),
+      companyId: companies[1],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      industryId: industries["FINANCE"],
+      occupationId: occupations["ACCOUNTING"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "コンプライアンス担当",
+      description: "金融規制に対応したコンプライアンス体制の構築・運用を担当します。",
+      requirements: "金融コンプライアンス経験2年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 5500000,
+      salaryMax: 8500000,
+      remotePolicy: "ONSITE",
+      experienceYears: 2,
+      skills: JSON.stringify(["コンプライアンス", "金融規制", "内部統制"]),
+      benefits: JSON.stringify(["社会保険完備", "資格取得支援", "退職金制度"]),
+      companyId: companies[1],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      industryId: industries["FINANCE"],
+      occupationId: occupations["ADMIN_STAFF"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "社内SE（金融システム）",
+      description: "社内の金融システムの運用・保守、新機能開発を担当。セキュリティ要件の高い環境での開発経験を積めます。",
+      requirements: "SE経験3年以上、金融系システム経験歓迎",
+      employmentType: "FULL_TIME",
+      salaryMin: 5500000,
+      salaryMax: 8000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 3,
+      skills: JSON.stringify(["Java", "SQL", "金融系システム", "セキュリティ"]),
+      benefits: JSON.stringify(["社会保険完備", "リモートワーク可", "退職金制度"]),
+      companyId: companies[1],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      industryId: industries["FINANCE"],
+      occupationId: occupations["ENGINEER"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "経理マネージャー",
+      description: "経理部門のマネジメントを担当。月次・年次決算、税務対応、監査対応などを統括します。",
+      requirements: "経理実務経験5年以上、マネジメント経験2年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 7000000,
+      salaryMax: 10000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 5,
+      skills: JSON.stringify(["経理", "決算", "税務", "マネジメント"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "通勤手当"]),
+      companyId: companies[1],
+      prefectureId: prefectures["東京都"],
+      city: "千代田区",
+      industryId: industries["FINANCE"],
+      occupationId: occupations["ACCOUNTING"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+
+    // Company 3: ヘルスケアプラス (医療) - 6 jobs
+    {
+      title: "医療系システムエンジニア",
+      description: "病院向け電子カルテシステムの開発を担当。医療現場に密着した開発で、社会貢献度の高い仕事です。",
+      requirements: "SE経験2年以上、医療系システム経験歓迎",
+      employmentType: "FULL_TIME",
+      salaryMin: 4500000,
+      salaryMax: 7500000,
+      remotePolicy: "HYBRID",
+      experienceYears: 2,
+      skills: JSON.stringify(["Java", "Spring Boot", "医療系システム", "HL7"]),
+      benefits: JSON.stringify(["社会保険完備", "リモートワーク可", "資格取得支援"]),
+      companyId: companies[2],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      industryId: industries["HEALTHCARE"],
+      occupationId: occupations["ENGINEER"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "営業（医療機関向け）",
+      description: "病院・クリニック向けにDXソリューションの提案営業を行います。",
+      requirements: "営業経験2年以上、医療業界経験歓迎",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6500000,
+      remotePolicy: "ONSITE",
+      experienceYears: 2,
+      skills: JSON.stringify(["法人営業", "医療業界", "提案営業"]),
+      benefits: JSON.stringify(["社会保険完備", "営業手当", "インセンティブ"]),
+      companyId: companies[2],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      industryId: industries["HEALTHCARE"],
+      occupationId: occupations["SALES"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "カスタマーサクセス",
+      description: "導入済み医療機関のサポート、活用促進、アップセルを担当。顧客満足度の向上がミッションです。",
+      requirements: "カスタマーサクセス経験1年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 1,
+      skills: JSON.stringify(["カスタマーサクセス", "SaaS", "コミュニケーション"]),
+      benefits: JSON.stringify(["社会保険完備", "フレックスタイム"]),
+      companyId: companies[2],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      industryId: industries["HEALTHCARE"],
+      occupationId: occupations["SUPPORT"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "マーケティング担当",
+      description: "医療機関向けのデジタルマーケティング施策の企画・運用を担当します。",
+      requirements: "デジタルマーケティング経験2年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 4500000,
+      salaryMax: 7000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 2,
+      skills: JSON.stringify(["デジタルマーケティング", "SEO", "コンテンツ企画"]),
+      benefits: JSON.stringify(["社会保険完備", "リモートワーク可"]),
+      companyId: companies[2],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      industryId: industries["HEALTHCARE"],
+      occupationId: occupations["MARKETING"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "人事担当",
+      description: "採用業務を中心に、人事制度の企画・運用を担当していただきます。",
+      requirements: "人事経験2年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 2,
+      skills: JSON.stringify(["採用", "人事制度", "労務管理"]),
+      benefits: JSON.stringify(["社会保険完備", "通勤手当"]),
+      companyId: companies[2],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      industryId: industries["HEALTHCARE"],
+      occupationId: occupations["HR"],
+      fee: 25,
+      status: "DRAFT",
+    },
+    {
+      title: "インターン（エンジニア）",
+      description: "医療系WebアプリケーションのフロントエンドUI開発をサポートしていただきます。",
+      requirements: "プログラミング学習経験あり、HTMLCSSの基礎知識",
+      employmentType: "INTERNSHIP",
+      salaryMin: 1200000,
+      salaryMax: 1800000,
+      remotePolicy: "HYBRID",
+      experienceYears: 0,
+      skills: JSON.stringify(["HTML", "CSS", "JavaScript"]),
+      benefits: JSON.stringify(["交通費支給", "社員登用あり"]),
+      companyId: companies[2],
+      prefectureId: prefectures["大阪府"],
+      city: "大阪市北区",
+      industryId: industries["HEALTHCARE"],
+      occupationId: occupations["ENGINEER"],
+      fee: 20,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+
+    // Company 4: クリエイティブワークス (広告) - 6 jobs
+    {
+      title: "Webディレクター",
+      description: "クライアント向けWebサイト制作のディレクション業務全般を担当。企画から制作進行管理まで。",
+      requirements: "Webディレクション経験3年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 5000000,
+      salaryMax: 7500000,
+      remotePolicy: "HYBRID",
+      experienceYears: 3,
+      skills: JSON.stringify(["Webディレクション", "プロジェクト管理", "UX設計"]),
+      benefits: JSON.stringify(["社会保険完備", "フレックスタイム", "副業OK"]),
+      companyId: companies[3],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      industryId: industries["MEDIA"],
+      occupationId: occupations["PLANNING"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "グラフィックデザイナー",
+      description: "広告・ブランディングのグラフィックデザインを担当。ロゴ、パンフレット、Web広告バナーなど幅広い制作物。",
+      requirements: "グラフィックデザイン経験2年以上、Adobe Creative Suite必須",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 2,
+      skills: JSON.stringify(["Photoshop", "Illustrator", "InDesign", "ブランディング"]),
+      benefits: JSON.stringify(["社会保険完備", "フレックスタイム"]),
+      companyId: companies[3],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      industryId: industries["MEDIA"],
+      occupationId: occupations["DESIGNER"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "SNSマーケティング担当",
+      description: "クライアント企業のSNS運用代行・マーケティング戦略の立案を担当します。",
+      requirements: "SNSマーケティング経験1年以上",
+      employmentType: "CONTRACT",
+      salaryMin: 3500000,
+      salaryMax: 5500000,
+      remotePolicy: "FULL_REMOTE",
+      experienceYears: 1,
+      skills: JSON.stringify(["SNS運用", "コンテンツマーケティング", "分析ツール"]),
+      benefits: JSON.stringify(["社会保険完備", "完全リモート"]),
+      companyId: companies[3],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      industryId: industries["MEDIA"],
+      occupationId: occupations["MARKETING"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "コピーライター",
+      description: "広告コピー、Webコンテンツ、PR記事など、言葉の力でブランド価値を伝える仕事です。",
+      requirements: "コピーライティング経験2年以上",
+      employmentType: "PART_TIME",
+      salaryMin: 2500000,
+      salaryMax: 4000000,
+      remotePolicy: "FULL_REMOTE",
+      experienceYears: 2,
+      skills: JSON.stringify(["コピーライティング", "企画構成", "取材"]),
+      benefits: JSON.stringify(["週3日勤務OK", "完全リモート"]),
+      companyId: companies[3],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      industryId: industries["MEDIA"],
+      occupationId: occupations["PLANNING"],
+      fee: 20,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "アカウントマネージャー",
+      description: "既存クライアントとの関係構築、プロジェクトの窓口業務を担当します。",
+      requirements: "広告業界での営業またはディレクション経験3年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 5500000,
+      salaryMax: 8000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 3,
+      skills: JSON.stringify(["アカウント管理", "広告業界", "プレゼンテーション"]),
+      benefits: JSON.stringify(["社会保険完備", "インセンティブ", "交通費全額"]),
+      companyId: companies[3],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      industryId: industries["MEDIA"],
+      occupationId: occupations["SALES"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "動画クリエイター",
+      description: "企業PR動画、SNS動画コンテンツの企画・撮影・編集を担当します。",
+      requirements: "動画制作経験1年以上、Adobe Premiere Pro/After Effects使用可能",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6500000,
+      remotePolicy: "HYBRID",
+      experienceYears: 1,
+      skills: JSON.stringify(["動画編集", "Premiere Pro", "After Effects", "撮影"]),
+      benefits: JSON.stringify(["社会保険完備", "フレックスタイム", "機材貸与"]),
+      companyId: companies[3],
+      prefectureId: prefectures["東京都"],
+      city: "港区",
+      industryId: industries["MEDIA"],
+      occupationId: occupations["DESIGNER"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+
+    // Company 5: 中部マニュファクチャリング (製造) - 6 jobs
+    {
+      title: "生産技術エンジニア",
+      description: "自動車部品の生産ラインの設計・改善業務を担当。IoTを活用した生産効率化にも取り組めます。",
+      requirements: "生産技術経験3年以上、機械工学の知識",
+      employmentType: "FULL_TIME",
+      salaryMin: 4500000,
+      salaryMax: 7000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 3,
+      skills: JSON.stringify(["生産技術", "CAD", "IoT", "品質管理"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "社宅あり", "家族手当"]),
+      companyId: companies[4],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      industryId: industries["MANUFACTURING"],
+      occupationId: occupations["ENGINEER"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "品質管理担当",
+      description: "自動車部品の品質管理業務全般。品質基準の策定、検査体制の構築、顧客クレーム対応を担当します。",
+      requirements: "品質管理経験2年以上、QC検定2級以上歓迎",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 2,
+      skills: JSON.stringify(["品質管理", "ISO9001", "統計的品質管理"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "社員食堂"]),
+      companyId: companies[4],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      industryId: industries["MANUFACTURING"],
+      occupationId: occupations["ENGINEER"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "営業（自動車部品）",
+      description: "既存自動車メーカーへのルート営業および新規開拓。技術営業の要素もあり、ものづくりの知識が身につきます。",
+      requirements: "法人営業経験2年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6500000,
+      remotePolicy: "ONSITE",
+      experienceYears: 2,
+      skills: JSON.stringify(["法人営業", "自動車業界", "技術営業"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "社用車貸与"]),
+      companyId: companies[4],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      industryId: industries["MANUFACTURING"],
+      occupationId: occupations["SALES"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "総務・人事",
+      description: "工場の総務・人事業務全般を担当。採用、給与計算、安全衛生管理など幅広くお任せします。",
+      requirements: "総務または人事経験3年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 3500000,
+      salaryMax: 5500000,
+      remotePolicy: "ONSITE",
+      experienceYears: 3,
+      skills: JSON.stringify(["総務", "人事", "労務管理", "給与計算"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "社員食堂"]),
+      companyId: companies[4],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      industryId: industries["MANUFACTURING"],
+      occupationId: occupations["HR"],
+      fee: 20,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "社内SE",
+      description: "社内システムの運用・保守および新規システムの導入支援を担当します。",
+      requirements: "SE経験2年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 4000000,
+      salaryMax: 6000000,
+      remotePolicy: "HYBRID",
+      experienceYears: 2,
+      skills: JSON.stringify(["社内SE", "ネットワーク", "Windows Server"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "リモートワーク可"]),
+      companyId: companies[4],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      industryId: industries["MANUFACTURING"],
+      occupationId: occupations["ENGINEER"],
+      fee: 25,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+    {
+      title: "工場長候補",
+      description: "第2工場の工場長候補として、生産管理、人員管理、コスト管理を担当。将来的に工場長としてお任せします。",
+      requirements: "製造業でのマネジメント経験5年以上",
+      employmentType: "FULL_TIME",
+      salaryMin: 7000000,
+      salaryMax: 10000000,
+      remotePolicy: "ONSITE",
+      experienceYears: 10,
+      skills: JSON.stringify(["生産管理", "マネジメント", "コスト管理", "安全管理"]),
+      benefits: JSON.stringify(["社会保険完備", "退職金制度", "社用車貸与", "役職手当"]),
+      companyId: companies[4],
+      prefectureId: prefectures["愛知県"],
+      city: "名古屋市中区",
+      industryId: industries["MANUFACTURING"],
+      occupationId: occupations["MANAGEMENT"],
+      fee: 30,
+      status: "ACTIVE",
+      publishedAt: new Date(),
+    },
+  ];
+
+  for (const job of jobPostings) {
+    await prisma.jobPosting.create({ data: job });
+  }
+
+  console.log("✅ Seed completed!");
+  console.log(`  - ${prefectureData.length} prefectures`);
+  console.log(`  - ${industryData.length} industries`);
+  console.log(`  - ${occupationData.length} occupations`);
+  console.log(`  - ${companyData.length} companies`);
+  console.log(`  - ${agentData.length} agents`);
+  console.log(`  - 9 users`);
+  console.log(`  - ${jobPostings.length} job postings`);
+}
+
+main()
+  .then(() => prisma.$disconnect())
+  .catch((e) => {
+    console.error(e);
+    prisma.$disconnect();
+    process.exit(1);
+  });

@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      String   @default("AGENT") // ADMIN, COMPANY, AGENT
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id])
+  agentId   String?
+  agent     Agent?   @relation(fields: [agentId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  csvUploads CsvUpload[]
+
+  @@map("users")
+}
+
+model Company {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  website      String?
+  logoUrl      String?
+  industryId   String?
+  industry     Industry? @relation(fields: [industryId], references: [id])
+  prefectureId String?
+  prefecture   Prefecture? @relation(fields: [prefectureId], references: [id])
+  city         String?
+  address      String?
+  employeeCount Int?
+  foundedYear  Int?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  users       User[]
+  jobPostings JobPosting[]
+
+  @@map("companies")
+}
+
+model Agent {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  website      String?
+  logoUrl      String?
+  prefectureId String?
+  prefecture   Prefecture? @relation(fields: [prefectureId], references: [id])
+  specialties  String?  // JSON string array
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  users User[]
+
+  @@map("agents")
+}
+
+model Prefecture {
+  id     String @id @default(cuid())
+  code   Int    @unique
+  name   String @unique
+  nameEn String?
+  region String
+
+  companies   Company[]
+  agents      Agent[]
+  jobPostings JobPosting[]
+
+  @@map("prefectures")
+}
+
+model Industry {
+  id        String @id @default(cuid())
+  name      String @unique
+  code      String @unique
+  sortOrder Int    @default(0)
+
+  companies   Company[]
+  jobPostings JobPosting[]
+
+  @@map("industries")
+}
+
+model Occupation {
+  id        String @id @default(cuid())
+  name      String @unique
+  code      String @unique
+  sortOrder Int    @default(0)
+
+  jobPostings JobPosting[]
+
+  @@map("occupations")
+}
+
+model JobPosting {
+  id              String   @id @default(cuid())
+  title           String
+  description     String
+  requirements    String?
+  benefits        String?  // JSON string array
+  employmentType  String   @default("FULL_TIME") // FULL_TIME, CONTRACT, PART_TIME, TEMPORARY, INTERNSHIP
+  salaryMin       Int?
+  salaryMax       Int?
+  remotePolicy    String   @default("ONSITE") // ONSITE, HYBRID, FULL_REMOTE
+  experienceYears Int?
+  skills          String?  // JSON string array
+
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id])
+  prefectureId String?
+  prefecture   Prefecture? @relation(fields: [prefectureId], references: [id])
+  city         String?
+  industryId   String?
+  industry     Industry?   @relation(fields: [industryId], references: [id])
+  occupationId String?
+  occupation   Occupation? @relation(fields: [occupationId], references: [id])
+
+  fee         Float?
+  status      String   @default("DRAFT") // DRAFT, ACTIVE, PAUSED, CLOSED, EXPIRED
+  csvUploadId String?
+  csvUpload   CsvUpload? @relation(fields: [csvUploadId], references: [id])
+
+  publishedAt DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([prefectureId])
+  @@index([companyId])
+  @@map("job_postings")
+}
+
+model CsvUpload {
+  id           String   @id @default(cuid())
+  fileName     String
+  totalRows    Int
+  successRows  Int      @default(0)
+  failedRows   Int      @default(0)
+  status       String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  errorLog     String?  // JSON string of error details
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  companyId    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  jobPostings JobPosting[]
+
+  @@map("csv_uploads")
+}
